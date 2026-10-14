@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { useStats } from '../stats/StatsContext'
-import { FlameIcon, MarkIcon } from './Icons'
+import { FlameIcon, BrandMark } from './Icons'
 import { Avatar } from './Avatar'
 
 export function Header() {
@@ -18,7 +18,7 @@ export function Header() {
     <header className="header">
       <Link to="/projects" className="brand">
         <span className="brand__mark">
-          <MarkIcon />
+          <BrandMark size={26} />
         </span>
         <span className="brand__name">TAKEZO</span>
       </Link>

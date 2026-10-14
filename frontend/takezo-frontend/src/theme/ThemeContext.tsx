@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
-// "navy" to baza w :root, wiec dla niego zdejmujemy atrybut; pozostale maja
+// "mono" to baza w :root, wiec dla niego zdejmujemy atrybut; pozostale maja
 // wlasne bloki [data-theme=...] w index.css.
-export type Theme = 'navy' | 'dark' | 'forest' | 'plum' | 'ocean' | 'light' | 'sand'
+export type Theme = 'mono' | 'navy' | 'dark' | 'forest' | 'plum' | 'ocean' | 'light' | 'sand'
 
 export type ThemeInfo = {
   id: Theme
@@ -18,9 +18,18 @@ export type ThemeInfo = {
 
 export const THEMES: ThemeInfo[] = [
   {
+    id: 'mono',
+    label: 'Mono',
+    hint: 'Domyślny. Kamienna czerń i szarość, ostre krawędzie, japońska typografia.',
+    bg: '#0b0b0a',
+    card: '#1b1a17',
+    accent: '#a39a8c',
+    text: '#ece8e1',
+  },
+  {
     id: 'navy',
     label: 'Granatowy',
-    hint: 'Domyślny. Chłodny granat z niebieskim akcentem.',
+    hint: 'Chłodny granat z niebieskim akcentem.',
     bg: '#0a1220',
     card: '#101c33',
     accent: '#4f83ff',
@@ -93,14 +102,14 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function readStored(): Theme {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return THEMES.some((t) => t.id === stored) ? (stored as Theme) : 'navy'
+  return THEMES.some((t) => t.id === stored) ? (stored as Theme) : 'mono'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(readStored)
 
   useEffect(() => {
-    if (theme === 'navy') {
+    if (theme === 'mono') {
       delete document.documentElement.dataset.theme
     } else {
       document.documentElement.dataset.theme = theme

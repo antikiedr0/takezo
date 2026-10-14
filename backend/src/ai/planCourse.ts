@@ -1,9 +1,7 @@
-// SZEW DLA AGENTA (docelowo w Pythonie).
-//
-// Dzis: z prompta powstaje pusty projekt o nazwie wzietej z tekstu.
-// Pozniej: ta funkcja odpyta serwis agenta (HTTP) i zwroci gotowy plan -
-// tytul, opis, rozdzialy i cele. Kontrakt POST /api/projects/generate
-// nie zmieni sie, wiec frontend pisany teraz zostaje bez zmian.
+// Wolanie do serwisu agenta (Python, backend/agents). Kontrakt POST
+// /api/projects/generate nie zmienia sie, wiec frontend zostaje bez zmian.
+const AGENT_URL = process.env.AGENT_URL ?? 'http://localhost:8000'
+
 export type CoursePlan = {
   name: string
   description: string | null
@@ -14,13 +12,29 @@ export type CoursePlan = {
 export async function planCourse(
   prompt: string,
 ): Promise<{ plan: CoursePlan; generated: boolean }> {
-  const plan: CoursePlan = {
-    name: prompt.trim().slice(0, 60),
-    description: null,
-    topics: [],
-    goals: [],
-  }
+  try {
+    const response = await fetch(`${AGENT_URL}/plan-course`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    })
 
-  // generated: false mowi frontendowi, ze rozdzialy trzeba na razie dodac recznie.
-  return { plan, generated: false }
+    if (!response.ok) {
+      throw new Error(`Agent odpowiedzial statusem ${response.status}`)
+    }
+
+    const data = (await response.json()) as { plan: CoursePlan; generated: boolean }
+    return data
+  } catch (error) {
+    console.error('planCourse: agent niedostepny, zwracam pusty projekt', error)
+    // Agent nie dziala (nie odpalony / brak klucza) - nie blokujemy usera,
+    // zakladamy pusty projekt, ktory moze uzupelnic recznie.
+    const plan: CoursePlan = {
+      name: prompt.trim().slice(0, 60),
+      description: null,
+      topics: [],
+      goals: [],
+    }
+    return { plan, generated: false }
+  }
 }

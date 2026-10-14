@@ -34,7 +34,7 @@ export function ProjectsPage() {
       if (data.generated) {
         navigate(`/projects/${data.project.id}`)
       } else {
-        setNote('Kurs założony. Agent nie jest jeszcze podłączony, więc rozdziały dodaj na razie sam.')
+        setNote('Kurs założony, ale nie udało się wygenerować planu automatycznie — rozdziały dodaj na razie sam.')
       }
     } catch {
       setNote('Nie udało się założyć kursu')

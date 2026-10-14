@@ -1,11 +1,9 @@
 import type { ChatMessage } from '../generated/prisma/client.js'
 
-// SZEW DLA AGENTA (docelowo w Pythonie).
-//
-// Dzis: odpowiedz zastepcza - wiadomosci uzytkownika zapisuja sie normalnie,
-// wiec caly czat da sie dokonczyc i przetestowac bez modelu.
-// Pozniej: to wywolanie pojdzie do serwisu agenta razem z historia i kontekstem
-// tematu. Kontrakt POST /api/topics/:id/messages zostaje bez zmian.
+// Wolanie do serwisu agenta (Python, backend/agents). Kontrakt POST
+// /api/topics/:id/messages nie zmienia sie, wiec frontend zostaje bez zmian.
+const AGENT_URL = process.env.AGENT_URL ?? 'http://localhost:8000'
+
 export type RespondInput = {
   topicName: string
   projectName: string
@@ -14,25 +12,35 @@ export type RespondInput = {
   userMessage: string
 }
 
-// Odpowiedz zastepcza jest w Markdownie, bo tak samo bedzie odpowiadal agent -
-// frontend renderuje to jako artykul, wiec format widac od pierwszego dnia.
 export async function respond(input: RespondInput): Promise<string> {
-  return `## ${input.topicName}
+  try {
+    const response = await fetch(`${AGENT_URL}/respond`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topicName: input.topicName,
+        projectName: input.projectName,
+        topicStatus: input.topicStatus,
+        history: input.history.map((message) => ({
+          role: message.role,
+          content: message.content,
+          createdAt: message.createdAt,
+        })),
+        userMessage: input.userMessage,
+      }),
+    })
 
-Agent nie jest jeszcze podłączony, więc to jest **odpowiedź zastępcza**. Twoja wiadomość
-zapisała się normalnie i zostanie w historii tematu.
+    if (!response.ok) {
+      throw new Error(`Agent odpowiedzial statusem ${response.status}`)
+    }
 
-### Co już działa
+    const data = (await response.json()) as { content: string }
+    return data.content
+  } catch (error) {
+    console.error('respond: agent niedostepny, zwracam odpowiedz zastepcza', error)
+    return `## ${input.topicName}
 
-1. Rozmowa zapisuje się w bazie, osobno dla każdego tematu.
-2. Formatowanie odpowiedzi — nagłówki, listy, pogrubienia i kod w zdaniu, jak \`useEffect\`.
-3. Powrót do tematu po tygodniu pokazuje rozmowę w tym samym miejscu.
-
-### Czego brakuje
-
-Prawdziwych odpowiedzi. Wejdą, gdy podłączymy agenta w Pythonie pod
-\`POST /api/topics/:id/messages\` — kontrakt już się nie zmieni.
-
-> Kontekst, który agent dostanie: projekt **${input.projectName}**, status tematu
-> *${input.topicStatus}*, oraz ostatnie wiadomości z tej rozmowy.`
+Agent jest chwilowo niedostępny, więc to jest **odpowiedź zastępcza**. Twoja wiadomość
+zapisała się normalnie i zostanie w historii tematu — spróbuj ponownie za chwilę.`
+  }
 }

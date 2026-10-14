@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Navigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
-import { BoltIcon, CheckIcon, MarkIcon } from '../layout/Icons'
+import { BoltIcon, CheckIcon } from '../layout/Icons'
+import takezoLogo from '../takezo-logo-original-crop.png'
 
 type Mode = 'login' | 'register'
 
@@ -43,14 +44,12 @@ export function AuthScreen() {
   return (
     <div className="auth">
       <section className="auth__side">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span className="brand__mark" style={{ width: '36px', height: '36px' }}>
-            <MarkIcon size={20} />
-          </span>
-          <span className="brand__name" style={{ fontSize: '19px' }}>
-            TAKEZO
-          </span>
-        </div>
+        <img
+          src={takezoLogo}
+          alt="Takezo"
+          className="logo-ink"
+          style={{ width: '180px', height: 'auto' }}
+        />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', maxWidth: '460px' }}>
           <h1 className="auth__claim">Nauka, którą widać.</h1>

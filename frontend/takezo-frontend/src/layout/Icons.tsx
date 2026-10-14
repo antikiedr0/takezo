@@ -1,5 +1,18 @@
 // Ikony rysowane w jednym miejscu - te same ksztalty co na projekcie w canvasie.
+import takezoIcon from '../takezo-app-icon-original-crop.png'
+
 type P = { size?: number }
+
+export const BrandMark = ({ size = 32 }: P) => (
+  <img
+    src={takezoIcon}
+    alt="Takezo"
+    width={size}
+    height={size}
+    className="logo-ink"
+    style={{ width: size, height: size, objectFit: 'contain' }}
+  />
+)
 
 const base = {
   fill: 'none',

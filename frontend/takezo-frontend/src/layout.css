@@ -54,7 +54,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-soft);
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--card);
   color: var(--accent);
 }
@@ -78,7 +78,7 @@
   gap: 8px;
   padding: 7px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 13px;
   color: var(--text-muted);
 }
@@ -100,7 +100,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -116,7 +116,7 @@
   height: 44px;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--line);
   color: var(--text-h);
   font-family: var(--heading);
@@ -146,7 +146,7 @@
   gap: 11px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 0;
   color: var(--text);
   text-decoration: none;
   transition: background-color 0.15s, color 0.15s;
@@ -180,7 +180,7 @@
   display: block;
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--border-soft);
 }
 
@@ -222,7 +222,7 @@
   gap: 9px;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid transparent;
   font-weight: 500;
   text-decoration: none;
@@ -276,7 +276,7 @@
   min-height: 48px;
   padding: 12px 14px;
   border: 1px solid var(--border-soft);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--card);
   color: var(--text-h);
 }
@@ -295,7 +295,7 @@
 .progress {
   display: block;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--line);
   overflow: hidden;
 }
@@ -307,7 +307,7 @@
 .progress__bar {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent);
 }
 
@@ -329,7 +329,7 @@
   min-height: 196px;
   padding: 22px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--card);
   color: var(--text);
   text-decoration: none;
@@ -371,7 +371,7 @@
 
 .tag {
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 0;
   border: 1px solid var(--border-soft);
   color: var(--text-muted);
   font-size: 12px;
@@ -394,7 +394,7 @@
   margin-bottom: 26px;
   padding: 22px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--card);
 }
 
@@ -440,7 +440,7 @@
   min-height: 60px;
   padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--card);
   color: var(--text);
   text-decoration: none;
@@ -476,7 +476,7 @@
   gap: 7px;
   flex: 0 0 auto;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 12px;
   font-weight: 500;
   border: 1px solid transparent;
@@ -539,7 +539,7 @@
   min-height: 44px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--card);
   cursor: pointer;
 }
@@ -579,7 +579,7 @@
   gap: 14px;
   padding: 16px;
   border: 1px dashed var(--border-dash);
-  border-radius: 14px;
+  border-radius: 0;
 }
 
 .xp-box--earned {
@@ -594,7 +594,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--amber-soft);
   color: var(--amber);
 }
@@ -657,7 +657,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-soft);
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--card);
   color: var(--accent);
 }
@@ -673,7 +673,7 @@
 .bubble {
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--card);
   color: var(--text);
   white-space: pre-wrap;
@@ -771,7 +771,7 @@
 .error {
   padding: 10px 12px;
   border: 1px solid var(--amber);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--amber-soft);
   color: var(--text-h);
   font-size: 14px;
@@ -838,7 +838,7 @@
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--border-soft);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   color: var(--text-muted);
   font-size: 13px;
@@ -878,7 +878,7 @@
   margin-bottom: 18px;
   padding: 20px;
   border: 1px solid var(--accent);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--card);
 }
 
@@ -895,7 +895,7 @@
   align-self: flex-end;
   max-width: 72%;
   padding: 14px 20px;
-  border-radius: 22px;
+  border-radius: 0;
   background: var(--card);
   color: var(--text-h);
   font-family: var(--sans);
@@ -985,7 +985,7 @@
   font-family: var(--mono);
   font-size: 0.86em;
   padding: 0.15em 0.4em;
-  border-radius: 5px;
+  border-radius: 0;
   background: var(--raise);
   color: var(--text-h);
 }
@@ -994,7 +994,7 @@
   margin: 0 0 1.2em;
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--card);
   overflow-x: auto;
   line-height: 1.6;
@@ -1096,7 +1096,7 @@
   padding: 7px 12px;
   border: none;
   border-left: 2px solid transparent;
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   font-size: 14px;
@@ -1125,7 +1125,7 @@
 /* Ramka sekcji: pasek tytulu, tresc, stopka z akcja po prawej. */
 .gh__box {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--bg);
   overflow: hidden;
 }
@@ -1174,7 +1174,7 @@
   gap: 10px;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--card);
   cursor: pointer;
 }
@@ -1202,13 +1202,13 @@
   height: 86px;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
 }
 
 .theme-prev__bar {
   height: 12px;
-  border-radius: 3px;
+  border-radius: 0;
   opacity: 0.9;
 }
 
@@ -1221,14 +1221,14 @@
 .theme-prev__dot {
   width: 12px;
   height: 12px;
-  border-radius: 999px;
+  border-radius: 0;
   flex: 0 0 auto;
 }
 
 .theme-prev__line {
   height: 6px;
   flex: 1 1 auto;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .theme-prev__line--short {
