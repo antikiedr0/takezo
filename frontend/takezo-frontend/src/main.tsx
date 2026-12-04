@@ -8,6 +8,8 @@ import { AuthScreen } from './pages/AuthScreen'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { ProjectPage } from './pages/ProjectPage'
 import { TopicChatPage } from './pages/TopicChatPage'
+import { ArtifactPage } from './pages/ArtifactPage'
+import { CourseSettings } from './pages/CourseSettings'
 import { ProfilePage } from './pages/ProfilePage'
 import './index.css'
 import './layout.css'
@@ -26,13 +28,20 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/projects/:projectId" element={<ProjectPage />} />
           </Route>
 
-          {/* Profil bez listy celow - ustawienia zajmuja cala szerokosc */}
+          {/* Profil i ustawienia kursu bez listy celow - zajmuja cala szerokosc */}
           <Route element={<AppLayout withPanel={false} />}>
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/projects/:projectId/settings" element={<CourseSettings />} />
           </Route>
 
           {/* Czat jest osobnym, pelnoekranowym widokiem - bez naglowka i nawigacji */}
           <Route path="/projects/:projectId/topics/:topicId" element={<TopicChatPage />} />
+
+          {/* Notatka, quiz albo zadanie otwarte z panelu obok czatu */}
+          <Route
+            path="/projects/:projectId/topics/:topicId/artifacts/:artifactId"
+            element={<ArtifactPage />}
+          />
 
           <Route path="*" element={<Navigate to="/projects" replace />} />
         </Routes>

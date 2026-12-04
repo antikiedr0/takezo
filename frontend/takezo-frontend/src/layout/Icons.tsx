@@ -97,6 +97,33 @@ export const BoltIcon = ({ size = 22 }: P) => (
   </svg>
 )
 
+export const NoteIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth="2" {...base} aria-hidden="true">
+    <path d="M6 3h9l4 4v14H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
+  </svg>
+)
+
+export const QuizIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth="2" {...base} aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01" />
+  </svg>
+)
+
+export const TaskIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth="2" {...base} aria-hidden="true">
+    <path d="M4 6h4M4 12h4M4 18h4" />
+    <path d="M11 6h9M11 12h9M11 18h9" />
+  </svg>
+)
+
+export const DownloadIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth="2" {...base} aria-hidden="true">
+    <path d="M12 3v12M7 11l5 5 5-5M4 20h16" />
+  </svg>
+)
+
 export const LogoutIcon = ({ size = 16 }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth="2" {...base} aria-hidden="true">
     <path d="M15 17l5-5-5-5M20 12H9M11 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5" />

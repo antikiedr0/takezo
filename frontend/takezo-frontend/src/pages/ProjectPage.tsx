@@ -26,9 +26,11 @@ function StatusTag({ status }: { status: Topic['status'] }) {
 export function ProjectPage() {
   const params = useParams()
   const projectId = Number(params.projectId)
-  const { project, error, addTopic } = useProject(projectId)
+  const { project, error, addTopic, refreshCourse } = useProject(projectId)
   const [name, setName] = useState('')
   const [adding, setAdding] = useState(false)
+  const [updating, setUpdating] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
 
   async function handleAdd(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,6 +41,23 @@ export function ProjectPage() {
     await addTopic(trimmed)
     setName('')
     setAdding(false)
+  }
+
+  async function handleRefreshCourse() {
+    setUpdating(true)
+    setNote(null)
+    try {
+      const added = await refreshCourse()
+      setNote(
+        added === 0
+          ? 'Kurs pokrywa już całą bazę wiedzy — nic nie doszło.'
+          : `Agent dopisał ${added} ${added === 1 ? 'rozdział' : 'rozdziały'} na końcu listy.`,
+      )
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : 'Nie udało się zaktualizować kursu')
+    } finally {
+      setUpdating(false)
+    }
   }
 
   if (error) {
@@ -83,11 +102,26 @@ export function ProjectPage() {
           <h1>{project.name}</h1>
           {project.description && <p className="muted">{project.description}</p>}
         </div>
-        <button type="button" className="btn btn--ghost" onClick={() => setAdding(true)}>
-          <PlusIcon size={18} />
-          Dodaj temat
-        </button>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <Link to={`/projects/${projectId}/settings`} className="btn btn--ghost">
+            Ustawienia kursu
+          </Link>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={handleRefreshCourse}
+            disabled={updating}
+          >
+            {updating ? 'Agent czyta bazę wiedzy…' : 'Zaktualizuj kurs'}
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => setAdding(true)}>
+            <PlusIcon size={18} />
+            Dodaj temat
+          </button>
+        </div>
       </div>
+
+      {note && <p className="saved" style={{ marginBottom: '14px' }}>{note}</p>}
 
       <div className="summary">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

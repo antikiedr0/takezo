@@ -1,36 +1,39 @@
 :root {
-  /* Motyw domyslny "Kierunek Takezo" - kamienna czern i szarosc, ostre krawedzie,
-     jeden spot-color (czerwien pieczeci/hanko) uzywany oszczednie. */
+  /* Motyw domyslny: gleboka czern, szeryfowa tresc, biel jako jedyny akcent.
+     Powierzchnie (panel, card) celowo rownaja sie tlu - w tym motywie nie ma
+     kart ani szarych wypelnien, strukture robia odstepy i wlosowe linie. */
   --bg: #0b0b0a;
-  --panel: #141412;
-  --card: #1b1a17;
-  --card-2: #181712;
-  --raise: #201f1b;
-  --line: #141414;
-  --border: rgba(236, 232, 225, 0.09);
-  --border-soft: rgba(236, 232, 225, 0.16);
-  --border-dash: rgba(236, 232, 225, 0.24);
+  --panel: #0b0b0a;
+  --card: #0b0b0a;
+  --card-2: #0b0b0a;
+  --raise: rgba(236, 232, 225, 0.05);
+  --line: rgba(236, 232, 225, 0.07);
+  --border: rgba(236, 232, 225, 0.07);
+  --border-soft: rgba(236, 232, 225, 0.13);
+  --border-dash: rgba(236, 232, 225, 0.16);
 
-  --text: #c7c2b8;
-  --text-h: #ece8e1;
-  --text-muted: #938d82;
-  --text-dim: #5c584f;
+  --text: #d6d2ca;
+  --text-h: #f4f1ec;
+  --text-muted: #817c74;
+  --text-dim: #544f49;
 
-  --accent: #a39a8c;
-  --accent-soft: rgba(163, 154, 140, 0.16);
-  --accent-text: #d8d2c6;
+  --accent: #eae7e0;
+  --accent-soft: rgba(236, 232, 225, 0.08);
+  --accent-text: #f4f1ec;
   --on-accent: #0b0b0a;
 
   --amber: #b23b2e;
   --amber-soft: rgba(178, 59, 46, 0.14);
 
-  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --sans: 'IBM Plex Mono', 'IBM Plex Sans', ui-monospace, monospace;
-  --heading: 'Zen Kaku Gothic New', 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  /* Tresc i naglowki szeryfem, metki i interfejs bezszeryfowo - bez tego
+     kontrastu calosc rozmywa sie i trudniej skanowac liczniki. */
+  --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --heading: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 
-  font: 300 15px/1.6 var(--sans);
-  letter-spacing: 0.01em;
+  font: 400 12.5px/1.5 var(--sans);
+  letter-spacing: 0;
   color-scheme: dark;
   color: var(--text);
   background: var(--bg);
@@ -84,10 +87,10 @@
   --text-muted: #9aa0a6;
   --text-dim: #868b90;
 
-  --accent: #8ab4f8;
-  --accent-soft: rgba(138, 180, 248, 0.14);
-  --accent-text: #a8c7fa;
-  --on-accent: #0b1220;
+  --accent: #f1f3f4;
+  --accent-soft: rgba(241, 243, 244, 0.1);
+  --accent-text: #f1f3f4;
+  --on-accent: #131314;
 
   --amber: #f0b26b;
   --amber-soft: rgba(240, 178, 107, 0.14);
@@ -252,13 +255,10 @@ h1,
 h2,
 h3 {
   font-family: var(--heading);
-  font-weight: 700;
+  font-weight: 400;
   color: var(--text-h);
   margin: 0;
-}
-
-h1 {
-  font-weight: 900;
+  letter-spacing: -0.01em;
 }
 
 /* Logo jest czarna kreska na przezroczystym tle - na ciemnych motywach

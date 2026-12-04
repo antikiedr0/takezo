@@ -1,0 +1,8 @@
+node_modules
+dist
+lib
+uploads
+src/generated
+.env
+.git
+*.log

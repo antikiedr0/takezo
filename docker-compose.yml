@@ -1,3 +1,17 @@
+# Caly Takezo jednym poleceniem: docker compose up
+#
+#   db       - PostgreSQL 17 (dane na wolumenie pgdata, przezywaja restart)
+#   agents   - serwis agentow w Pythonie (FastAPI + OpenAI), backend/agents
+#   backend  - API w Node (Express + Prisma), odpala migracje przy starcie
+#   frontend - Vite z hot reloadem
+#
+# Kod jest podmontowany z dysku, wiec zmiany widac bez przebudowy obrazu.
+# node_modules i venv siedza w osobnych wolumenach - inaczej pakiety
+# zbudowane na macOS nadpisalyby te linuksowe z obrazu.
+#
+# Port 5432 musi byc wolny: lokalny Postgres (np. brew services) trzeba
+# zatrzymac, zanim to wstanie.
+
 services:
   db:
     image: postgres:17
@@ -10,6 +24,84 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # Backend czeka, az baza naprawde przyjmuje polaczenia, a nie tylko wstala.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d master"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  agents:
+    build: ./backend/agents
+    restart: unless-stopped
+    # Klucz do modelu bierze sie z backend/agents/.env (ten plik nie wchodzi
+    # do repo). Bez niego serwis wstanie, ale odmowi generowania.
+    env_file:
+      - path: ./backend/agents/.env
+        required: false
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/agents:/app
+      # Lokalny venv jest z macOS - w kontenerze pakiety siedza systemowo,
+      # wiec zasłaniamy go pustym wolumenem.
+      - agents_venv:/app/venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      agents:
+        condition: service_healthy
+    environment:
+      # W sieci composa baza to "db", nie localhost. Ta wartosc wygrywa
+      # z plikiem .env, bo dotenv nie nadpisuje istniejacych zmiennych.
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/master?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      PORT: 3001
+      AGENT_URL: http://agents:8000
+      FRONTEND_ORIGIN: http://localhost:5173
+      # Bind mount na macOS nie wysyla zdarzen pliku - bez odpytywania
+      # tsx watch nie widzi zmian i kontener chodzi na starym kodzie.
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - backend_node_modules:/app/node_modules
+    # Migracje i klient Prismy lecą przy starcie, bo katalog src jest
+    # podmontowany z dysku i nadpisuje to, co powstalo przy budowaniu.
+    command: >
+      sh -c "npx prisma migrate deploy &&
+             npx prisma generate &&
+             npm run dev"
+
+  frontend:
+    build: ./frontend/takezo-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # Ten adres wpisuje sobie przegladarka, wiec to port na hoscie.
+      VITE_API_URL: http://localhost:3001
+      # Bind mount na macOS nie wysyla zdarzen pliku - stad odpytywanie.
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/takezo-frontend:/app
+      - frontend_node_modules:/app/node_modules
 
 volumes:
   pgdata:
+  agents_venv:
+  backend_node_modules:
+  frontend_node_modules:

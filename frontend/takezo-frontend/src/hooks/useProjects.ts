@@ -6,11 +6,15 @@ import type { ProjectSummary } from '../types'
 // Zrodlem prawdy jest serwer - nie poprawiamy tablicy w pamieci.
 export function useProjects() {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null)
+  const [archived, setArchived] = useState<ProjectSummary[]>([])
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(() => {
     apiFetch<{ projects: ProjectSummary[] }>('/api/projects')
       .then((data) => setProjects(data.projects))
+      .catch((err) => setError(err.message))
+    apiFetch<{ projects: ProjectSummary[] }>('/api/projects?archived=1')
+      .then((data) => setArchived(data.projects))
       .catch((err) => setError(err.message))
   }, [])
 
@@ -29,5 +33,13 @@ export function useProjects() {
     return data
   }
 
-  return { projects, error, refresh, generateProject }
+  async function restoreProject(id: number) {
+    await apiFetch(`/api/projects/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ archived: false }),
+    })
+    refresh()
+  }
+
+  return { projects, archived, error, refresh, generateProject, restoreProject }
 }

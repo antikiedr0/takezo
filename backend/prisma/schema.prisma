@@ -30,12 +30,46 @@ model Project {
   createdAt    DateTime  @default(now())
   lastOpenedAt DateTime  @default(now())
   archivedAt   DateTime?
+  // Wlasne instrukcje uczna dla agenta w tym kursie (ustawienia kursu).
+  agentInstructions String?
 
-  userId Int
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  topics Topic[]
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topics    Topic[]
+  knowledge KnowledgeEntry[]
+  sources   Source[]
 
   @@index([userId, lastOpenedAt])
+}
+
+// Zrodla kursu: odnosniki do dokumentacji, kursow, ksiazek. Agent dostaje tytuly
+// i notki jako kontekst - samych stron nie pobieramy.
+model Source {
+  id        Int      @id @default(autoincrement())
+  title     String
+  url       String
+  note      String?
+  createdAt DateTime @default(now())
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+// Zagadnienia kursu wpisane przez uczna: agent dostaje je jako kontekst w
+// rozmowie i na ich podstawie dopisuje brakujace rozdzialy.
+model KnowledgeEntry {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
 }
 
 model Topic {
@@ -47,9 +81,10 @@ model Topic {
   completedAt DateTime?
 
   projectId Int
-  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   messages  ChatMessage[]
   goals     DailyGoal[]
+  artifacts TopicArtifact[]
 
   @@index([projectId, position])
 }
@@ -88,6 +123,27 @@ model ChatMessage {
   role      ChatRole
   content   String
   createdAt DateTime @default(now())
+  // true dla potwierdzen, ktore aplikacja dopisuje po udanym wywolaniu narzedzia
+  // (notatka/quiz/zadanie). Agent dostaje je jako zdarzenie aplikacji, nie jako
+  // wlasna wypowiedz - inaczej uczy sie je przepisywac bez tworzenia materialu.
+  fromTool  Boolean  @default(false)
+
+  topicId Int
+  topic   Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, createdAt])
+}
+
+// Notatki, quizy i zadania, ktore agent tworzy w trakcie rozmowy o temacie.
+// Tresc trzyma sie w Json, bo jej ksztalt zalezy od typu (patrz backend/agents/models.py),
+// a submission jest puste do momentu, w ktorym uczen kliknie "Sprawdz".
+model TopicArtifact {
+  id         Int          @id @default(autoincrement())
+  type       ArtifactType
+  title      String
+  content    Json
+  submission Json?
+  createdAt  DateTime     @default(now())
 
   topicId Int
   topic   Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
@@ -99,6 +155,12 @@ enum TopicStatus {
   TODO
   IN_PROGRESS
   DONE
+}
+
+enum ArtifactType {
+  NOTE
+  QUIZ
+  TASK
 }
 
 enum XpReason {

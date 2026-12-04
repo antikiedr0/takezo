@@ -1,5 +1,12 @@
-fastapi>=0.128
-uvicorn[standard]>=0.39
-pydantic>=2.13
-openai>=1.54
-python-dotenv>=1.0
+# Wersje przypiete, bo obraz Dockera instaluje je od zera i bez pinow
+# wchodzily nowsze paczki niz te sprawdzone w lokalnym venv.
+fastapi==0.143.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.1
+openai==3.30.0
+python-dotenv==1.2.4
+
+# Zaleznosc przechodnia FastAPI, ale pin jest tu konieczny: w 1.46.0 zmienila
+# sie sygnatura _logs.get_logger(), ktora wola telemetria FastAPI 0.143 -
+# kazde zadanie koczylo sie wtedy bledem 500.
+opentelemetry-api==1.45.1

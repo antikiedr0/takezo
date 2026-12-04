@@ -10,9 +10,38 @@ export type RespondInput = {
   topicStatus: string
   history: ChatMessage[]
   userMessage: string
+  // Zagadnienia kursu (KnowledgeEntry) - agent dostaje je jako kontekst rozmowy.
+  knowledge: { title: string; content: string }[]
+  // Zrodla kursu (Source) i wlasne instrukcje z ustawien kursu.
+  sources: { title: string; url: string; note: string | null }[]
+  agentInstructions: string | null
 }
 
-export async function respond(input: RespondInput): Promise<string> {
+export type QuizQuestion = {
+  text: string
+  options: string[]
+  correctIndex: number
+  explanation: string
+}
+
+// Ksztalty tresci artefaktow sa ustalone po stronie agenta (backend/agents/models.py).
+// Tutaj sa tylko po to, zeby czytanie kolumny Json z TopicArtifact nie bylo any.
+export type NoteContent = { markdown: string }
+export type QuizContent = { questions: QuizQuestion[] }
+export type TaskContent = { prompt: string }
+
+export type AgentArtifact =
+  | { type: 'NOTE'; title: string; content: NoteContent }
+  | { type: 'QUIZ'; title: string; content: QuizContent }
+  | { type: 'TASK'; title: string; content: TaskContent }
+
+export type RespondResult = {
+  content: string
+  // Niepuste tylko wtedy, gdy uczen poprosil w rozmowie o notatke, quiz albo zadanie.
+  artifact: AgentArtifact | null
+}
+
+export async function respond(input: RespondInput): Promise<RespondResult> {
   try {
     const response = await fetch(`${AGENT_URL}/respond`, {
       method: 'POST',
@@ -25,8 +54,12 @@ export async function respond(input: RespondInput): Promise<string> {
           role: message.role,
           content: message.content,
           createdAt: message.createdAt,
+          fromTool: message.fromTool,
         })),
         userMessage: input.userMessage,
+        knowledge: input.knowledge,
+        sources: input.sources,
+        agentInstructions: input.agentInstructions,
       }),
     })
 
@@ -34,13 +67,19 @@ export async function respond(input: RespondInput): Promise<string> {
       throw new Error(`Agent odpowiedzial statusem ${response.status}`)
     }
 
-    const data = (await response.json()) as { content: string }
-    return data.content
+    const data = (await response.json()) as {
+      content: string
+      artifact: AgentArtifact | null
+    }
+    return { content: data.content, artifact: data.artifact ?? null }
   } catch (error) {
     console.error('respond: agent niedostepny, zwracam odpowiedz zastepcza', error)
-    return `## ${input.topicName}
+    return {
+      content: `## ${input.topicName}
 
 Agent jest chwilowo niedostępny, więc to jest **odpowiedź zastępcza**. Twoja wiadomość
-zapisała się normalnie i zostanie w historii tematu — spróbuj ponownie za chwilę.`
+zapisała się normalnie i zostanie w historii tematu — spróbuj ponownie za chwilę.`,
+      artifact: null,
+    }
   }
 }

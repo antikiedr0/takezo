@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../api/client'
-import type { ChatMessage, TopicStatus } from '../types'
+import type { ArtifactSummary, ChatMessage, TopicStatus } from '../types'
 
 type ChatHead = { id: number; name: string; status: TopicStatus; projectName: string }
 
@@ -23,16 +23,20 @@ export function useTopicChat(topicId: number) {
     refresh()
   }, [refresh])
 
-  async function send(content: string) {
+  // Zwraca artefakt, jesli agent go przy tej wiadomosci stworzyl - panel obok
+  // czatu dopina go wtedy do listy bez osobnego zapytania.
+  async function send(content: string): Promise<ArtifactSummary | null> {
     setSending(true)
     try {
-      const data = await apiFetch<{ messages: ChatMessage[] }>(
+      const data = await apiFetch<{ messages: ChatMessage[]; artifact: ArtifactSummary | null }>(
         `/api/topics/${topicId}/messages`,
         { method: 'POST', body: JSON.stringify({ content }) },
       )
       setMessages((current) => [...current, ...data.messages])
+      return data.artifact
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Nie udalo sie wyslac')
+      return null
     } finally {
       setSending(false)
     }

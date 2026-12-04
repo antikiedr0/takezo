@@ -20,11 +20,11 @@ export const THEMES: ThemeInfo[] = [
   {
     id: 'mono',
     label: 'Mono',
-    hint: 'Domyślny. Kamienna czerń i szarość, ostre krawędzie, japońska typografia.',
+    hint: 'Domyślny. Głęboka czerń, szeryfowa treść, biel jako jedyny akcent.',
     bg: '#0b0b0a',
-    card: '#1b1a17',
-    accent: '#a39a8c',
-    text: '#ece8e1',
+    card: '#131312',
+    accent: '#eae7e0',
+    text: '#f4f1ec',
   },
   {
     id: 'navy',
@@ -38,10 +38,10 @@ export const THEMES: ThemeInfo[] = [
   {
     id: 'dark',
     label: 'Ciemny',
-    hint: 'Czysta czerń bez koloru w tle.',
+    hint: 'Czysta czerń bez koloru, biały akcent.',
     bg: '#131314',
     card: '#1e1f20',
-    accent: '#8ab4f8',
+    accent: '#f1f3f4',
     text: '#f1f3f4',
   },
   {

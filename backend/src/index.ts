@@ -14,7 +14,7 @@ const app = express()
 app.use(cookieParser())
 app.use(
   cors({
-    origin: 'http://localhost:5173',
+    origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
     credentials: true,
   }),
 )
