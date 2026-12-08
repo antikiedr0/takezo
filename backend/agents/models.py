@@ -67,6 +67,16 @@ class Artifact(BaseModel):
     content: dict[str, Any]
 
 
+# Material juz istniejacy w tym rozdziale. Bez tego agent widzi w historii tylko
+# swoje potwierdzenie "Dodalem zadanie ..." i nie zna jego tresci - a uczen
+# zaraz prosi "rozwiaz je".
+class MaterialIn(BaseModel):
+    type: ArtifactType
+    title: str
+    content: dict[str, Any]
+    submission: Optional[dict[str, Any]] = None
+
+
 # ---------- baza wiedzy kursu ----------
 # Zagadnienia wpisane przez uczna (tabela KnowledgeEntry). Ida do promptu jako
 # kontekst - i w rozmowie o rozdziale, i przy aktualizacji roadmapy.
@@ -103,6 +113,7 @@ class RespondRequest(BaseModel):
     userMessage: str
     knowledge: list[KnowledgeEntryIn] = Field(default_factory=list)
     sources: list[SourceIn] = Field(default_factory=list)
+    materials: list[MaterialIn] = Field(default_factory=list)
     agentInstructions: Optional[str] = None
 
 

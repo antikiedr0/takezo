@@ -1,19 +1,15 @@
 /* ---------- szkielet aplikacji ---------- */
+/* Bez paska naglowka: marka, nawigacja i XP sa w pasku bocznym. */
 .app-layout {
   display: grid;
-  grid-template-columns: 176px 1fr minmax(248px, 22%);
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    'header header header'
-    'sidebar main panel';
+  grid-template-columns: 176px minmax(0, 1fr) minmax(248px, 22%);
+  grid-template-areas: 'sidebar main panel';
   min-height: 100svh;
 }
 
 .app-layout--wide {
-  grid-template-columns: 196px 1fr;
-  grid-template-areas:
-    'header header'
-    'sidebar main';
+  grid-template-columns: 176px minmax(0, 1fr);
+  grid-template-areas: 'sidebar main';
 }
 
 @media (max-width: 1100px) {
@@ -21,82 +17,26 @@
   .app-layout--wide {
     grid-template-columns: 1fr;
     grid-template-areas:
-      'header'
+      'sidebar'
       'main'
-      'panel'
-      'sidebar';
+      'panel';
   }
 }
 
-/* ---------- naglowek ---------- */
-.header {
-  grid-area: header;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
-}
-
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+  padding: 2px 13px 16px;
+  font-family: var(--heading);
+  font-size: 16px;
+  letter-spacing: 0.01em;
+  color: var(--text-h);
   text-decoration: none;
 }
 
-.brand__mark {
-  display: inline-flex;
-  width: 26px;
-  height: 26px;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-}
-
-.brand__name {
-  font-family: var(--heading);
-  font-weight: 400;
-  font-size: 15px;
-  letter-spacing: 0.01em;
-  color: var(--text-h);
-}
-
-.header__spacer {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.sidebar__foot {
+  margin-top: auto;
+  padding: 12px 13px 0;
   font-size: 12px;
-  color: var(--text-muted);
-}
-
-.chip strong {
-  font-family: var(--heading);
-  font-size: 14px;
-  color: var(--text-h);
-}
-
-.icon-btn {
-  display: inline-flex;
-  width: 34px;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.icon-btn:hover {
-  color: var(--text-h);
+  color: var(--text-dim);
 }
 
 .avatar {
@@ -110,7 +50,7 @@
   color: var(--text-h);
   font-family: var(--heading);
   font-weight: 500;
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
 }
 
@@ -122,11 +62,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.sidebar--project {
-  background: var(--panel);
-  gap: 14px;
 }
 
 /* Zaznaczenie to biala kreska i jasniejszy tekst - zadnych szarych wypelnien. */
@@ -151,33 +86,24 @@
   color: var(--text-h);
 }
 
-.nav-item--active svg {
-  color: var(--accent);
+.nav-item__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-item__name--done {
+  color: var(--text-dim);
 }
 
 .nav-label {
   margin: 20px 0 6px;
   padding: 0 13px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
-}
-
-.nav-dot {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 0;
-  background: var(--border-soft);
-}
-
-.nav-dot--active {
-  background: var(--accent);
-}
-
-.nav-dot--progress {
-  background: var(--amber);
 }
 
 /* ---------- glowna kolumna ---------- */
@@ -197,7 +123,7 @@
 }
 
 .page-head h1 {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 400;
 }
 
@@ -215,7 +141,7 @@
   cursor: pointer;
   background: transparent;
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .btn--primary {
@@ -258,7 +184,7 @@
 }
 
 .field > label {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
@@ -283,30 +209,6 @@
   outline-offset: 1px;
 }
 
-/* ---------- postep ---------- */
-.progress {
-  display: block;
-  height: 8px;
-  border-radius: 0;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.progress--thin {
-  height: 6px;
-}
-
-.progress__bar {
-  display: block;
-  height: 100%;
-  border-radius: 0;
-  background: var(--accent);
-}
-
-.progress__bar--amber {
-  background: var(--amber);
-}
-
 /* ---------- kursy jako tabela z grupami ---------- */
 /* Przy kilkunastu kursach lista nie wystarcza, wiec ekran jest tabela:
    pasek narzedzi, naglowki kolumn i zwijane grupy po statusie. */
@@ -316,7 +218,7 @@
   align-items: center;
   gap: 18px;
   padding: 0 0 10px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
@@ -329,7 +231,7 @@
   border-bottom: 1px solid var(--border-soft);
   background: transparent;
   color: var(--text-h);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .courses__toggle {
@@ -359,7 +261,7 @@
 .courses__head {
   padding: 8px 0 7px;
   border-bottom: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -374,7 +276,7 @@
   border: none;
   background: transparent;
   color: var(--text-h);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   text-align: left;
 }
@@ -390,15 +292,14 @@
   text-decoration: none;
 }
 
-.course-row:hover,
-.course-row--current {
+.course-row:hover {
   border-left-color: var(--accent);
 }
 
 .course-row__name {
   min-width: 0;
   font-family: var(--heading);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-h);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -435,66 +336,217 @@
 
 .course-row__meta {
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .muted {
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .dim {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.tag {
-  color: var(--text-dim);
-  font-size: 11px;
-  white-space: nowrap;
+/* ---------- widok kursu ---------- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
 }
 
-.tag--accent {
-  color: var(--accent-text);
+.back-link:hover {
+  color: var(--text-h);
 }
 
-/* ---------- widok projektu ---------- */
+.page-head--course {
+  align-items: flex-end;
+  margin: 12px 0 0;
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  margin-bottom: 22px;
-  padding: 0 0 20px;
+  gap: 22px;
+  margin: 22px 0;
+  padding: 0 0 18px;
   border: none;
   border-bottom: 1px solid var(--border);
   background: transparent;
 }
 
+.summary__rest {
+  flex: 999 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* Status w stalej kolumnie, zeby nazwy rozdzialow ustawialy sie w jednej linii
+   i dalo sie je skanowac w pionie. */
+.chapters {
+  display: flex;
+  flex-direction: column;
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 0 8px 9px;
+  border-bottom: 1px solid var(--border);
+  border-left: 2px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chapter:hover,
+.chapter--current {
+  border-left-color: var(--accent);
+}
+
+.chapter__status {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chapter--current .chapter__status {
+  color: var(--text-h);
+}
+
+.chapter__status--todo {
+  color: var(--text-dim);
+}
+
+.chapter__name {
+  min-width: 0;
+  font-family: var(--heading);
+  font-size: 16px;
+  color: var(--text-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter__name--done {
+  color: var(--text-muted);
+}
+
+.chapter__open {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.chapter:hover .chapter__open,
+.chapter--current .chapter__open {
+  color: var(--text-h);
+}
+
 .summary__pct {
   font-family: var(--heading);
   font-weight: 400;
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1;
   color: var(--text-h);
+}
+
+/* ---------- profil ---------- */
+.profile__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 40px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-row__next {
+  flex: 0 1 260px;
+  min-width: 0;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .stat__value {
   font-family: var(--heading);
   font-weight: 400;
-  font-size: 18px;
+  font-size: 28px;
+  line-height: 1.1;
   color: var(--text-h);
 }
 
-.stat__value--amber {
-  color: var(--amber);
+/* Tydzien jako slupki: dzisiejszy bialy, reszta przygaszona. */
+.week {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 120px;
+}
+
+.week__day {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 8px;
+}
+
+.week__bar {
+  display: block;
+  background: var(--border-soft);
+}
+
+.week__bar--today {
+  background: var(--accent);
+}
+
+.week__label {
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.week__label--today {
+  color: var(--text-h);
 }
 
 .list {
@@ -506,59 +558,18 @@
   gap: 0;
 }
 
-.topic-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  min-height: 32px;
-  padding: 8px 0;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  border-left: 2px solid transparent;
-  background: transparent;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.topic-row:hover {
-  border-left-color: var(--accent);
-  padding-left: 12px;
-}
-
-.topic-row--progress {
-  border-left-color: var(--accent);
-  padding-left: 12px;
-}
-
-.topic-row__name {
-  flex: 999 1 200px;
-  min-width: 0;
-  font-family: var(--heading);
-  font-size: 15px;
-  color: var(--text-h);
-}
-
-.topic-row--done .topic-row__name {
-  color: var(--text-muted);
-}
-
 /* Status to sama etykieta - bez tla i bez ramki. */
 .status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 
 .status--done {
   color: var(--accent-text);
-}
-
-.status--progress {
-  color: var(--text-h);
 }
 
 /* ---------- panel celow ---------- */
@@ -574,7 +585,7 @@
 }
 
 .panel__date {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -584,7 +595,7 @@
   margin-top: 6px;
   font-family: var(--heading);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .row-between {
@@ -626,7 +637,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text-h);
 }
 
@@ -660,95 +671,11 @@
 .xp-box__amount {
   font-family: var(--heading);
   font-weight: 400;
-  font-size: 17px;
+  font-size: 18px;
   color: var(--text-h);
 }
 
 /* ---------- czat tematu ---------- */
-.chat {
-  grid-area: main;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.chat__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 28px;
-  border-bottom: 1px solid var(--border);
-}
-
-.chat__head h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.chat__log {
-  flex: 1 1 auto;
-  padding: 24px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.msg {
-  display: flex;
-  gap: 12px;
-  max-width: 78%;
-}
-
-.msg--user {
-  align-self: flex-end;
-  max-width: 72%;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.msg__mark {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-dim);
-}
-
-.msg__body {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.bubble {
-  padding: 0 0 0 12px;
-  border-left: 2px solid var(--border-soft);
-  background: transparent;
-  color: var(--text);
-  white-space: pre-wrap;
-}
-
-.bubble--user {
-  color: var(--text-muted);
-}
-
-.composer {
-  padding: 14px 28px 22px;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.composer__row {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
 
 .sr-only {
   position: absolute;
@@ -766,65 +693,82 @@
 }
 
 .auth__side {
-  flex: 1 1 460px;
+  flex: 999 1 460px;
+  min-width: 0;
   padding: 56px 52px;
-  background: var(--panel);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 40px;
+}
+
+.auth__pitch {
+  margin-top: auto;
+  max-width: 420px;
 }
 
 .auth__claim {
   font-family: var(--heading);
-  font-weight: 700;
-  font-size: 46px;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   color: var(--text-h);
+}
+
+.auth__lead {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--text-muted);
+}
+
+.auth__side > .dim {
+  margin-top: auto;
 }
 
 .auth__form {
-  flex: 1 1 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 56px 32px;
-}
-
-.auth__box {
-  width: 100%;
-  max-width: 380px;
+  flex: 0 1 420px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  justify-content: center;
+  padding: 56px 52px;
 }
 
-.divider {
+.auth__tabs {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-dim);
+  gap: 22px;
 }
 
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1 1 0;
-  height: 1px;
-  background: var(--border);
+.auth__tab {
+  padding: 0 0 6px;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth__tab--on {
+  border-bottom-color: var(--accent);
+  color: var(--text-h);
+}
+
+.auth__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 30px;
 }
 
 .error {
-  padding: 10px 12px;
-  border: 1px solid var(--amber);
-  border-radius: 0;
-  background: var(--amber-soft);
-  color: var(--text-h);
-  font-size: 14px;
+  padding: 2px 0 2px 12px;
+  border: none;
+  border-left: 2px solid var(--amber);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
 }
 
 .center-note {
@@ -843,7 +787,7 @@
 
 .solo__inner {
   width: 100%;
-  max-width: 760px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
@@ -860,7 +804,7 @@
   align-items: center;
   gap: 8px;
   min-height: 30px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   text-decoration: none;
   color: var(--text-muted);
 }
@@ -874,7 +818,7 @@
   min-width: 0;
   font-family: var(--heading);
   font-weight: 400;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-h);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -889,7 +833,7 @@
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -915,6 +859,13 @@
   padding: 16px 24px 28px;
   border-top: 1px solid var(--border);
   background: var(--bg);
+}
+
+/* Pole i przycisk w jednej linii - bez tego composer rozpada sie w pion. */
+.composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
 }
 
 /* ---------- szkielet kursu w trakcie generowania ---------- */
@@ -968,7 +919,7 @@
 
 .knowledge-entry__title {
   font-family: var(--heading);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-h);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -982,7 +933,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   white-space: pre-wrap;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -996,7 +947,7 @@
 
 .source-entry__title {
   font-family: var(--heading);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-h);
   text-decoration: none;
   min-width: 0;
@@ -1049,7 +1000,7 @@
 .artifacts h2 {
   margin: 0;
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -1081,7 +1032,7 @@
   gap: 2px;
   min-width: 0;
   font-family: var(--heading);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .artifact-card__title {
@@ -1100,11 +1051,43 @@
 }
 
 /* ---------- notatka, quiz, zadanie na pelnym ekranie ---------- */
+/* Materialy czyta sie jak dokument: waska kolumna, tytul, metka, tresc. */
 .artifact__heading {
   margin: 0 0 6px;
   font-family: var(--heading);
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-h);
+}
+
+.artifact__meta {
+  margin: 0 0 24px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.artifact__label {
+  margin: 24px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.textarea--code {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  padding-left: 14px;
+  border-bottom: none;
+  border-left: 2px solid var(--border-soft);
+}
+
+.feedback__verdict {
+  display: block;
+  font-family: var(--heading);
+  font-size: 16px;
   color: var(--text-h);
 }
 
@@ -1119,18 +1102,24 @@
 .quiz-question__text {
   margin: 0;
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 17px;
   color: var(--text-h);
 }
 
 .quiz-option {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 10px;
   min-height: 30px;
   padding: 7px 0 7px 9px;
   border-left: 2px solid transparent;
+  font-family: var(--serif);
+  font-size: 15px;
   cursor: pointer;
+}
+
+.quiz-option input {
+  accent-color: var(--accent);
 }
 
 .quiz-option--picked {
@@ -1144,12 +1133,20 @@
   color: var(--text-h);
 }
 
+/* Zla odpowiedz zostaje widoczna - podkreslona, zeby bylo jasne, co wybrales. */
+.quiz-option--wrong {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-underline-offset: 4px;
+}
+
 .feedback {
   margin: 0;
   padding: 2px 0 2px 12px;
   border-left: 2px solid var(--border-soft);
   background: transparent;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -1196,7 +1193,7 @@
 
 .ask__label {
   font-family: var(--heading);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 400;
   color: var(--text-h);
 }
@@ -1210,7 +1207,7 @@
   border-left: 2px solid var(--border-soft);
   color: var(--text-muted);
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
 }
@@ -1218,7 +1215,7 @@
 /* Odpowiedz: bez tla i bez ramki - ma sie czytac jak tekst, nie jak czat. */
 .article {
   font-family: var(--serif);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.68;
   color: var(--text);
   max-width: 68ch;
@@ -1248,19 +1245,19 @@
 
 .article h1 {
   margin: 1.6em 0 0.6em;
-  font-size: 23px;
+  font-size: 25px;
   font-weight: 400;
 }
 
 .article h2 {
   margin: 1.6em 0 0.6em;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 400;
 }
 
 .article h3 {
   margin: 1.4em 0 0.5em;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -1301,21 +1298,117 @@
   color: var(--text-h);
 }
 
-/* Blok kodu: kreska z lewej zamiast ramki i tla, jak reszta tresci. */
-.article pre {
+/* ---------- komorka kodu ---------- */
+/* Jedyne miejsce z ramka w calym interfejsie: kod musi byc wyraznie oddzielony
+   od prozy, a pasek u gory niesie jezyk i przycisk kopiowania. */
+.code-cell {
   margin: 0 0 1.2em;
-  padding: 2px 0 2px 14px;
-  border-left: 2px solid var(--border-soft);
-  background: transparent;
-  overflow-x: auto;
-  line-height: 1.6;
-  color: var(--text-muted);
+  border: 1px solid var(--border);
+  background: var(--raise);
 }
 
-.article pre code {
+.code-cell__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px 6px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-cell__lang {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.code-cell__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.code-cell__copy:hover {
+  color: var(--text-h);
+}
+
+.code-cell__body {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.code-cell__body code {
   padding: 0;
   background: none;
-  font-size: 12.5px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* Podswietlanie skladni trzyma sie palety interfejsu: zadnej teczy, rozroznienie
+   robi jasnosc i jeden akcent na slowa kluczowe. */
+.hljs-comment,
+.hljs-quote {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-built_in {
+  color: #e9b9a7;
+}
+
+.hljs-string,
+.hljs-attr,
+.hljs-template-string {
+  color: #b9cdb0;
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: #d8c7a0;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title,
+.hljs-name {
+  color: var(--text-h);
+}
+
+.hljs-params,
+.hljs-variable,
+.hljs-type {
+  color: var(--text);
+}
+
+/* ---------- wzory matematyczne ---------- */
+.article .katex {
+  font-size: 1.05em;
+  color: var(--text-h);
+}
+
+/* Wzor w osobnej linii dostaje powietrze i przewija sie w poziomie zamiast
+   rozpychac kolumne czytania. */
+.article .katex-display {
+  margin: 1.2em 0;
+  padding: 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .article blockquote {
@@ -1327,6 +1420,7 @@
 
 .article a {
   color: var(--accent-text);
+  text-decoration: underline;
   text-underline-offset: 2px;
 }
 
@@ -1341,7 +1435,7 @@
   margin: 0 0 1.2em;
   border-collapse: collapse;
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .article th,
@@ -1354,6 +1448,35 @@
 .article th {
   color: var(--text-h);
   font-weight: 600;
+}
+
+/* Kursor na koncu wypisywanego tekstu - znika, gdy odpowiedz sie dopisze. */
+@keyframes caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.typing .article > *:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: caret 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing .article > *:last-child::after {
+    display: none;
+  }
 }
 
 /* Artykul potrzebuje wiecej powietrza miedzy turami niz dymki. */
@@ -1370,7 +1493,7 @@
 
 .gh__title {
   margin-bottom: 18px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 400;
 }
 
@@ -1409,7 +1532,7 @@
   border-left: 2px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1427,6 +1550,16 @@
   flex-direction: column;
   gap: 18px;
   min-width: 0;
+  /* Ustawienia czyta sie jak formularz - szersza kolumna meczy oczy. */
+  max-width: 640px;
+}
+
+/* Ustawienia kursu sa cala strona, wiec nie potrzebuja kreski oddzielajacej
+   je od tresci powyzej - inaczej wisi nad breadcrumbem. */
+.gh--page {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
 
 /* Sekcja ustawien: tytul, tresc, akcja - rozdzielone odstepem i jedna linia,
@@ -1439,7 +1572,7 @@
 .gh__box-head {
   padding: 0 0 10px;
   font-family: var(--heading);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 400;
   color: var(--text-h);
 }
@@ -1546,7 +1679,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--text-h);
 }

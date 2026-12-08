@@ -96,7 +96,7 @@ topicsRouter.post('/:id/messages', async (req, res) => {
     return res.status(404).json({ error: 'Nie znaleziono' })
   }
 
-  const [history, knowledge, sources] = await Promise.all([
+  const [history, knowledge, sources, materials] = await Promise.all([
     prisma.chatMessage.findMany({
       where: { topicId: id },
       orderBy: { createdAt: 'desc' },
@@ -112,6 +112,11 @@ topicsRouter.post('/:id/messages', async (req, res) => {
       orderBy: { createdAt: 'asc' },
       select: { title: true, url: true, note: true },
     }),
+    prisma.topicArtifact.findMany({
+      where: { topicId: id },
+      orderBy: { createdAt: 'asc' },
+      select: { type: true, title: true, content: true, submission: true },
+    }),
   ])
 
   const userMessage = await prisma.chatMessage.create({
@@ -126,6 +131,7 @@ topicsRouter.post('/:id/messages', async (req, res) => {
     userMessage: parsed.data.content,
     knowledge,
     sources,
+    materials,
     agentInstructions: topic.project.agentInstructions,
   })
 

@@ -12,10 +12,12 @@
   --border-soft: rgba(236, 232, 225, 0.13);
   --border-dash: rgba(236, 232, 225, 0.16);
 
-  --text: #d6d2ca;
-  --text-h: #f4f1ec;
-  --text-muted: #817c74;
-  --text-dim: #544f49;
+  /* Rampa celowo wysoko: na tej czerni wszystko ponizej ~60% bieli znika.
+     Tekst jest bialy, a hierarchie robi jasnosc szarosci, nie ich ciemnosc. */
+  --text: #ffffff;
+  --text-h: #ffffff;
+  --text-muted: #c9c4bb;
+  --text-dim: #9b958c;
 
   --accent: #eae7e0;
   --accent-soft: rgba(236, 232, 225, 0.08);
@@ -32,7 +34,7 @@
   --heading: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 
-  font: 400 12.5px/1.5 var(--sans);
+  font: 400 13.5px/1.55 var(--sans);
   letter-spacing: 0;
   color-scheme: dark;
   color: var(--text);
@@ -281,8 +283,11 @@ p {
   margin: 0;
 }
 
+/* W interfejsie nic nie jest podkreslone - podkreslenie zostaje dla linkow
+   w tresci artykulu, gdzie niesie informacje. */
 a {
   color: var(--accent-text);
+  text-decoration: none;
 }
 
 button,

@@ -8,7 +8,7 @@ type Props = {
 
 // Zdjecie albo inicjaly - jedno miejsce, zeby naglowek i profil nie rozjechaly sie
 // w momencie, gdy user wgra albo usunie zdjecie.
-export function Avatar({ name, avatarUrl, size = 44 }: Props) {
+export function Avatar({ name, avatarUrl, size = 36 }: Props) {
   const initials = name.trim().slice(0, 2).toUpperCase() || 'TK'
 
   if (avatarUrl) {

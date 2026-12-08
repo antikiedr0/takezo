@@ -68,9 +68,9 @@ export function CourseSettings() {
 
   if (error) {
     return (
-      <section className="gh">
+      <main className="main-content">
         <p className="error">{error}</p>
-      </section>
+      </main>
     )
   }
 
@@ -223,20 +223,11 @@ export function CourseSettings() {
   )
 
   return (
-    <section className="gh">
-      <Link
-        to={`/projects/${projectId}`}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '7px',
-          minHeight: '36px',
-          fontSize: '14px',
-          textDecoration: 'none',
-        }}
-      >
+    <main className="main-content">
+    <section className="gh gh--page">
+      <Link to={`/projects/${projectId}`} className="back-link">
         <ArrowLeftIcon />
-        {project.name}
+        &nbsp;{project.name}
       </Link>
 
       <h2 className="gh__title">Ustawienia kursu</h2>
@@ -457,5 +448,6 @@ export function CourseSettings() {
         </div>
       </div>
     </section>
+    </main>
   )
 }

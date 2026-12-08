@@ -9,6 +9,7 @@ from models import (
     CheckTaskResponse,
     CoursePlan,
     KnowledgeEntryIn,
+    MaterialIn,
     NoteContent,
     QuizContent,
     SourceIn,
@@ -71,6 +72,10 @@ do nauki. Rozmawiasz z uczniem o jednym, konkretnym temacie w ramach jego kursu.
 Zasady:
 - Odpowiadaj po polsku, w Markdownie (naglowki, listy, pogrubienia, `kod w zdaniu`) -
   frontend renderuje to jako artykul.
+- Kod zawsze w bloku z nazwa jezyka (```python, ```js) - frontend pokazuje go wtedy
+  w osobnej komorce z kolorowaniem i przyciskiem kopiowania.
+- Wzory matematyczne pisz w LaTeX-u miedzy dolarami: $x^2$ w zdaniu, $$...$$ dla wzoru
+  w osobnej linii. Nie uzywaj \\( \\) ani \\[ \\].
 - Trzymaj sie tematu rozmowy; jesli uczen pyta o cos innego, delikatnie zawroc do tematu.
 - Nie uzywaj emoji.
 
@@ -243,6 +248,63 @@ def _format_sources(sources: list[SourceIn]) -> str:
     return "\n".join(lines)
 
 
+MATERIALS_CHAR_BUDGET = 5000
+
+
+def _format_material(material: MaterialIn) -> str:
+    if material.type == "NOTE":
+        body = str(material.content.get("markdown", ""))
+        return f"### Notatka: {material.title}\n{body}"
+
+    if material.type == "QUIZ":
+        lines = [f"### Quiz: {material.title}"]
+        answers = (material.submission or {}).get("answers")
+        for index, question in enumerate(material.content.get("questions", [])):
+            options = question.get("options", [])
+            correct = question.get("correctIndex", 0)
+            lines.append(f"{index + 1}. {question.get('text', '')}")
+            for option_index, option in enumerate(options):
+                mark = " [poprawna]" if option_index == correct else ""
+                picked = (
+                    " [wybrana przez uczna]"
+                    if answers and option_index == answers[index]
+                    else ""
+                )
+                lines.append(f"   - {option}{mark}{picked}")
+        if answers is None:
+            lines.append("(uczen jeszcze nie rozwiazal tego quizu)")
+        return "\n".join(lines)
+
+    prompt = str(material.content.get("prompt", ""))
+    lines = [f"### Zadanie: {material.title}\n{prompt}"]
+    submission = material.submission or {}
+    if submission.get("answer"):
+        verdict = "zaliczone" if submission.get("correct") else "jeszcze niezaliczone"
+        lines.append(f"Rozwiazanie uczna ({verdict}):\n{submission['answer']}")
+    else:
+        lines.append("(uczen jeszcze nie oddal rozwiazania)")
+    return "\n".join(lines)
+
+
+def _format_materials(materials: list[MaterialIn]) -> str:
+    if not materials:
+        return ""
+
+    # Od najnowszych, bo rozmowa niemal zawsze dotyczy ostatnio utworzonego
+    # materialu - jesli budzet sie skonczy, obetniemy te najstarsze.
+    parts: list[str] = []
+    used = 0
+    for material in reversed(materials):
+        block = _format_material(material)
+        if used + len(block) > MATERIALS_CHAR_BUDGET:
+            parts.append("(starsze materialy pominieto)")
+            break
+        parts.append(block)
+        used += len(block)
+
+    return "\n\n".join(reversed(parts))
+
+
 def _format_knowledge(entries: list[KnowledgeEntryIn]) -> str:
     if not entries:
         return ""
@@ -268,6 +330,7 @@ def generate_response(
     user_message: str,
     knowledge: list[KnowledgeEntryIn],
     sources: list[SourceIn],
+    materials: list[MaterialIn],
     agent_instructions: str | None,
 ) -> tuple[str, Artifact | None]:
     client = _get_client()
@@ -291,6 +354,20 @@ def generate_response(
                 "Opieraj sie na nich, zanim siegniesz po wiedze ogolna, i uzywaj ich "
                 "nazewnictwa. Jesli czegos tu nie ma, powiedz to wprost.\n\n"
                 f"{knowledge_text}"
+            ),
+        })
+
+    materials_text = _format_materials(materials)
+    if materials_text:
+        messages.append({
+            "role": "system",
+            "content": (
+                "Materialy tego rozdzialu, ktore juz powstaly. MASZ ich tresc ponizej, "
+                "wiec mozesz je omawiac, rozwiazywac i wyjasniac - nigdy nie mow, ze nie "
+                "masz do nich dostepu ani nie pros uczna, zeby wkleil ich tresc. "
+                "Przy quizie i zadaniu, ktorych uczen jeszcze nie rozwiazal, naprowadzaj "
+                "zamiast podawac gotowa odpowiedz, chyba ze wprost prosi o rozwiazanie.\n\n"
+                f"{materials_text}"
             ),
         })
 
@@ -366,7 +443,8 @@ Zasady:
 - Gdy poprawne: w feedback krotko napisz, co jest tu najwazniejsze albo co mozna zrobic lepiej.
 - Gdy niepoprawne: NIE podawaj gotowego rozwiazania, daj podpowiedz, ktora pozwoli uczniowi
   samemu dojsc do odpowiedzi.
-- Pisz po polsku, bez emoji."""
+- Pisz po polsku, bez emoji. Feedback to czysty tekst - zadnego Markdowna, bez gwiazdek
+  i bez backtickow wokol nazw (aplikacja pokazuje go bez formatowania)."""
 
 
 def check_task(task_prompt: str, user_answer: str) -> CheckTaskResponse:

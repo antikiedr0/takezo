@@ -56,15 +56,15 @@ export function GoalsPanel() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
         <div className="row-between">
-          <span className="dim" style={{ fontSize: '13px' }}>
+          <span className="dim">
             {data.doneCount} z {data.totalCount} odhaczone
           </span>
-          <span style={{ fontFamily: 'var(--heading)', fontSize: '14px', color: 'var(--text-h)' }}>
+          <span className="dim" style={{ color: 'var(--text-h)' }}>
             {pct}%
           </span>
         </div>
-        <span className="progress">
-          <span className="progress__bar" style={{ width: `${pct}%` }} />
+        <span className="course-row__track">
+          <span className="course-row__fill" style={{ width: `${pct}%` }} />
         </span>
       </div>
 

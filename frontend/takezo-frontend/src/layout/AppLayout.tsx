@@ -1,15 +1,17 @@
 import { Navigate, Outlet } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { StatsProvider } from '../stats/StatsContext'
-import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 import { GoalsPanel } from './GoalsPanel'
 
 type Props = {
-  // Profil nie potrzebuje listy celow obok - ma wlasna tresc na calej szerokosci.
+  // Profil i ustawienia kursu nie potrzebuja listy celow obok - maja wlasna
+  // tresc na calej szerokosci.
   withPanel?: boolean
 }
 
+// Bez gornego naglowka: marka, nawigacja i licznik XP siedza w pasku bocznym,
+// zeby tresc zaczynala sie od razu od tytulu strony.
 export function AppLayout({ withPanel = true }: Props) {
   const { user, loading } = useAuth()
 
@@ -24,7 +26,6 @@ export function AppLayout({ withPanel = true }: Props) {
   return (
     <StatsProvider>
       <div className={withPanel ? 'app-layout' : 'app-layout app-layout--wide'}>
-        <Header />
         <Sidebar />
         <Outlet />
         {withPanel && <GoalsPanel />}

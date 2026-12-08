@@ -46,6 +46,12 @@ export function ArtifactPage() {
     artifact.type === 'QUIZ' &&
     artifact.content.questions.every((_, index) => answers[index] !== undefined)
 
+  // Licznik trafien w barze - widac wynik bez przewijania przez wszystkie pytania.
+  const score =
+    artifact.type === 'QUIZ' && artifact.submission !== null
+      ? artifact.submission.correctFlags.filter(Boolean).length
+      : null
+
   async function handleCheck() {
     if (artifact === null) {
       return
@@ -69,6 +75,12 @@ export function ArtifactPage() {
         </Link>
 
         <span className="solo__title">{artifact.title}</span>
+
+        {score !== null && artifact.type === 'QUIZ' && (
+          <span className="dim">
+            {score} z {artifact.content.questions.length} poprawnych
+          </span>
+        )}
 
         {artifact.type === 'NOTE' ? (
           <button type="button" className="solo__done" onClick={() => window.print()}>
@@ -117,9 +129,15 @@ export function ArtifactPage() {
 }
 
 function NoteView({ artifact }: { artifact: Extract<Artifact, { type: 'NOTE' }> }) {
+  const created = new Date(artifact.createdAt).toLocaleDateString('pl-PL', {
+    day: 'numeric',
+    month: 'long',
+  })
+
   return (
     <>
       <h1 className="artifact__heading">{artifact.title}</h1>
+      <p className="artifact__meta">notatka od agenta · {created}</p>
       <Article content={artifact.content.markdown} />
     </>
   )
@@ -158,6 +176,10 @@ function QuizView({ artifact, answers, onPick }: QuizProps) {
                     className={`quiz-option${picked === optionIndex ? ' quiz-option--picked' : ''}${
                       checked && question.correctIndex === optionIndex
                         ? ' quiz-option--correct'
+                        : ''
+                    }${
+                      checked && picked === optionIndex && correct === false
+                        ? ' quiz-option--wrong'
                         : ''
                     }`}
                   >
@@ -201,13 +223,14 @@ function TaskView({ artifact, draft, onDraft }: TaskProps) {
       <h1 className="artifact__heading">{artifact.title}</h1>
       <Article content={artifact.content.prompt} />
 
+      <p className="artifact__label">Twoje rozwiązanie</p>
       <label className="sr-only" htmlFor="rozwiazanie">
         Twoje rozwiązanie
       </label>
       <textarea
         id="rozwiazanie"
-        className="textarea"
-        rows={10}
+        className="textarea textarea--code"
+        rows={8}
         value={submission === null ? draft : submission.answer}
         disabled={submission !== null}
         onChange={(event) => onDraft(event.target.value)}
@@ -215,10 +238,12 @@ function TaskView({ artifact, draft, onDraft }: TaskProps) {
       />
 
       {submission !== null && (
-        <p className={`feedback${submission.correct ? ' feedback--ok' : ' feedback--bad'}`}>
-          {submission.correct ? 'Zaliczone. ' : 'Jeszcze nie. '}
+        <div className={`feedback${submission.correct ? ' feedback--ok' : ' feedback--bad'}`}>
+          <span className="feedback__verdict">
+            {submission.correct ? 'Zaliczone' : 'Jeszcze nie'}
+          </span>
           {submission.feedback}
-        </p>
+        </div>
       )}
     </>
   )

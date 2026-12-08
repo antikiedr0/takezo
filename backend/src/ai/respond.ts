@@ -14,6 +14,14 @@ export type RespondInput = {
   knowledge: { title: string; content: string }[]
   // Zrodla kursu (Source) i wlasne instrukcje z ustawien kursu.
   sources: { title: string; url: string; note: string | null }[]
+  // Materialy juz istniejace w tym rozdziale razem z trescia - bez nich agent
+  // widzi tylko wlasne potwierdzenie "Dodalem zadanie ..." i nie wie, co w nim jest.
+  materials: {
+    type: string
+    title: string
+    content: unknown
+    submission: unknown
+  }[]
   agentInstructions: string | null
 }
 
@@ -59,6 +67,7 @@ export async function respond(input: RespondInput): Promise<RespondResult> {
         userMessage: input.userMessage,
         knowledge: input.knowledge,
         sources: input.sources,
+        materials: input.materials,
         agentInstructions: input.agentInstructions,
       }),
     })

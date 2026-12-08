@@ -6,6 +6,7 @@ import { useTopicArtifacts } from '../hooks/useTopicArtifacts'
 import { ArtifactsPanel } from '../layout/ArtifactsPanel'
 import { ArrowLeftIcon, CheckIcon } from '../layout/Icons'
 import { Article } from './Article'
+import { TypedArticle } from './TypedArticle'
 
 const PANEL_KEY = 'takezo.materialsPanel'
 
@@ -19,6 +20,9 @@ export function TopicChatPage() {
   const { topic, messages, sending, error, send, markDone } = useTopicChat(topicId)
   const { artifacts, addArtifact } = useTopicArtifacts(topicId)
   const [draft, setDraft] = useState('')
+  // Indeks, od ktorego wiadomosci sa "swieze" i maja sie wypisywac literka po
+  // literce; -1 oznacza, ze w tej sesji nic jeszcze nie przyszlo.
+  const [freshFrom, setFreshFrom] = useState(-1)
   // Wybor zostaje na kolejne wejscia - panel bywa zbedny przy samym czytaniu.
   const [panelOpen, setPanelOpen] = useState(
     () => localStorage.getItem(PANEL_KEY) !== 'closed',
@@ -37,7 +41,10 @@ export function TopicChatPage() {
       return
     }
     setDraft('')
+    const before = messages.length
     const artifact = await send(text)
+    // Animujemy tylko to, co przyszlo w tej sesji - historia ma byc od razu.
+    setFreshFrom(before)
     if (artifact !== null) {
       addArtifact(artifact)
     }
@@ -92,11 +99,13 @@ export function TopicChatPage() {
               </p>
             )}
 
-            {messages.map((message) =>
+            {messages.map((message, index) =>
               message.role === 'USER' ? (
                 <div key={message.id} className="ask-bubble">
                   {message.content}
                 </div>
+              ) : freshFrom >= 0 && index >= freshFrom ? (
+                <TypedArticle key={message.id} content={message.content} />
               ) : (
                 <Article key={message.id} content={message.content} />
               ),

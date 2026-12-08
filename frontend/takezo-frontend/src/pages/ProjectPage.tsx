@@ -1,26 +1,12 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useProject } from '../hooks/useProject'
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ClockIcon, PlusIcon } from '../layout/Icons'
 import type { Topic } from '../types'
 
-function StatusTag({ status }: { status: Topic['status'] }) {
-  if (status === 'DONE') {
-    return (
-      <span className="status status--done">
-        <CheckIcon size={13} />
-        Zrobione
-      </span>
-    )
-  }
-  if (status === 'IN_PROGRESS') {
-    return (
-      <span className="status status--progress">
-        <ClockIcon />W toku
-      </span>
-    )
-  }
-  return <span className="status status--todo">Do zrobienia</span>
+const STATUS_LABEL: Record<Topic['status'], string> = {
+  DONE: 'Zrobione',
+  IN_PROGRESS: 'W toku',
+  TODO: 'Do zrobienia',
 }
 
 export function ProjectPage() {
@@ -71,7 +57,7 @@ export function ProjectPage() {
   if (!project) {
     return (
       <main className="main-content">
-        <p className="dim">Ładowanie projektu…</p>
+        <p className="dim">Ładowanie kursu…</p>
       </main>
     )
   }
@@ -82,27 +68,16 @@ export function ProjectPage() {
 
   return (
     <main className="main-content">
-      <Link
-        to="/projects"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '7px',
-          minHeight: '36px',
-          fontSize: '14px',
-          textDecoration: 'none',
-        }}
-      >
-        <ArrowLeftIcon />
-        Wszystkie projekty
+      <Link to="/projects" className="back-link">
+        ← Wszystkie kursy
       </Link>
 
-      <div className="page-head" style={{ marginTop: '12px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+      <div className="page-head page-head--course">
+        <div>
           <h1>{project.name}</h1>
           {project.description && <p className="muted">{project.description}</p>}
         </div>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="page-head__actions">
           <Link to={`/projects/${projectId}/settings`} className="btn btn--ghost">
             Ustawienia kursu
           </Link>
@@ -115,8 +90,7 @@ export function ProjectPage() {
             {updating ? 'Agent czyta bazę wiedzy…' : 'Zaktualizuj kurs'}
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => setAdding(true)}>
-            <PlusIcon size={18} />
-            Dodaj temat
+            + Dodaj rozdział
           </button>
         </div>
       </div>
@@ -124,33 +98,26 @@ export function ProjectPage() {
       {note && <p className="saved" style={{ marginBottom: '14px' }}>{note}</p>}
 
       <div className="summary">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span className="summary__pct">{pct}%</span>
-          <span className="dim">
-            {done} z {project.topics.length} tematów
-          </span>
-        </div>
-        <div style={{ flex: '999 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <span className="progress" style={{ height: '10px' }}>
-            <span className="progress__bar" style={{ width: `${pct}%` }} />
+        <span className="summary__pct">{pct}%</span>
+        <div className="summary__rest">
+          <span className="course-row__track">
+            <span className="course-row__fill" style={{ width: `${pct}%` }} />
           </span>
           <span className="dim">
             {left === 0
-              ? 'Projekt domknięty — wszystkie tematy zrobione.'
-              : `Zostało ${left} ${left === 1 ? 'temat' : 'tematów'}.`}
+              ? `Kurs domknięty — wszystkie ${project.topics.length} rozdziały zrobione.`
+              : `${done} z ${project.topics.length} rozdziałów · ${left === 1 ? 'został 1' : `zostały ${left}`}`}
           </span>
         </div>
       </div>
 
-      <h2 style={{ marginBottom: '14px', fontSize: '18px', fontWeight: 500 }}>Tematy</h2>
-
       {adding && (
-        <form onSubmit={handleAdd} style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
-          <label className="sr-only" htmlFor="nazwa-tematu">
-            Nazwa tematu
+        <form onSubmit={handleAdd} className="chapter-form">
+          <label className="sr-only" htmlFor="nazwa-rozdzialu">
+            Nazwa rozdziału
           </label>
           <input
-            id="nazwa-tematu"
+            id="nazwa-rozdzialu"
             className="input"
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -160,46 +127,45 @@ export function ProjectPage() {
           <button type="submit" className="btn btn--primary">
             Dodaj
           </button>
+          <button type="button" className="btn btn--ghost" onClick={() => setAdding(false)}>
+            Anuluj
+          </button>
         </form>
       )}
 
-      <ul className="list">
+      <div className="chapters">
         {project.topics.map((topic) => (
-          <li key={topic.id}>
-            <Link
-              to={`/projects/${project.id}/topics/${topic.id}`}
+          <Link
+            key={topic.id}
+            to={`/projects/${project.id}/topics/${topic.id}`}
+            className={
+              topic.status === 'IN_PROGRESS' ? 'chapter chapter--current' : 'chapter'
+            }
+          >
+            <span
               className={
-                topic.status === 'DONE'
-                  ? 'topic-row topic-row--done'
-                  : topic.status === 'IN_PROGRESS'
-                    ? 'topic-row topic-row--progress'
-                    : 'topic-row'
+                topic.status === 'TODO' ? 'chapter__status chapter__status--todo' : 'chapter__status'
               }
             >
-              <StatusTag status={topic.status} />
-              <span className="topic-row__name">{topic.name}</span>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  fontSize: '14px',
-                  color: 'var(--accent-text)',
-                }}
-              >
-                Otwórz czat
-                <ArrowRightIcon />
-              </span>
-            </Link>
-          </li>
+              {STATUS_LABEL[topic.status]}
+            </span>
+            <span
+              className={
+                topic.status === 'DONE' ? 'chapter__name chapter__name--done' : 'chapter__name'
+              }
+            >
+              {topic.name}
+            </span>
+            <span className="chapter__open">
+              {topic.status === 'IN_PROGRESS' ? 'Otwórz czat →' : 'Otwórz →'}
+            </span>
+          </Link>
         ))}
-        <li>
-          <button type="button" className="btn btn--dashed" onClick={() => setAdding(true)}>
-            <PlusIcon />
-            Dodaj kolejny temat
-          </button>
-        </li>
-      </ul>
+
+        <button type="button" className="btn btn--dashed" onClick={() => setAdding(true)}>
+          + Dodaj kolejny rozdział
+        </button>
+      </div>
     </main>
   )
 }

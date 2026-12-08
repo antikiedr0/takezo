@@ -42,15 +42,26 @@ const updateProjectSchema = z.object({
   agentInstructions: z.string().trim().max(2000).nullable().optional(),
 })
 
+// Samo .url() przepuszcza kazdy schemat, w tym javascript: - a zrodla sa
+// renderowane jako klikalne linki, wiec taki adres wykonalby skrypt w aplikacji.
+const adresZrodla = z
+  .string()
+  .trim()
+  .max(2000)
+  .url()
+  .refine((value) => /^https?:\/\//i.test(value), {
+    message: 'Adres musi zaczynać się od http:// albo https://',
+  })
+
 const createSourceSchema = z.object({
   title: z.string().trim().min(1).max(160),
-  url: z.string().trim().url().max(2000),
+  url: adresZrodla,
   note: z.string().trim().max(2000).nullable().optional(),
 })
 
 const updateSourceSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
-  url: z.string().trim().url().max(2000).optional(),
+  url: adresZrodla.optional(),
   note: z.string().trim().max(2000).nullable().optional(),
 })
 

@@ -46,6 +46,7 @@ async def respond(body: RespondRequest) -> RespondResponse:
             user_message=body.userMessage,
             knowledge=body.knowledge,
             sources=body.sources,
+            materials=body.materials,
             agent_instructions=body.agentInstructions,
         )
     except Exception as error:
